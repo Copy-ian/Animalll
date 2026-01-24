@@ -6,7 +6,7 @@ const Login = () => {
   const [formData, setFormData] = useState({
     userId: '',
     password: '',
-    userType: '所有用户'
+    userType: '游客'
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

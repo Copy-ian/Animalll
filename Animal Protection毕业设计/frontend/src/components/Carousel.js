@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const Carousel = ({ slides, interval = 5000 }) => {
+const Carousel = ({ slides, interval = 4000 }) => {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -19,7 +19,9 @@ const Carousel = ({ slides, interval = 5000 }) => {
       <div 
         className="carousel-slide"
         style={{
-          backgroundImage: `url(${current.image})`
+          backgroundImage: `url(${current.image})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
         }}
       >
         <div className="carousel-overlay">
@@ -33,6 +35,7 @@ const Carousel = ({ slides, interval = 5000 }) => {
             key={s.id}
             className={`dot ${i === index ? 'active' : ''}`}
             onClick={() => setIndex(i)}
+            aria-label={`切换到第${i + 1}张轮播图`}
           />
         ))}
       </div>

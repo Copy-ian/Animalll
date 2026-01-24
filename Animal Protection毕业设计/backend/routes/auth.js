@@ -22,7 +22,7 @@ router.post('/register', [
   body('phone').isMobilePhone().withMessage('请输入有效的手机号'),
   body('email').isEmail().withMessage('请输入有效的邮箱'),
   body('password').isLength({ min: 6 }).withMessage('密码至少6位'),
-  body('userType').isIn(['所有用户', '救助组织', '领养人', '捐赠者']).withMessage('用户类型无效')
+  body('userType').isIn(['游客', '救助组织', '领养人', '捐赠者']).withMessage('用户类型无效')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -103,7 +103,7 @@ router.post('/register', [
 router.post('/login', [
   body('userId').notEmpty().withMessage('用户ID不能为空'),
   body('password').notEmpty().withMessage('密码不能为空'),
-  body('userType').isIn(['所有用户', '救助组织', '领养人', '捐赠者']).withMessage('用户类型无效')
+  body('userType').isIn(['游客', '救助组织', '领养人', '捐赠者']).withMessage('用户类型无效')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -284,7 +284,7 @@ router.put('/update', auth, [
   }),
   body('contactPerson').optional().isString().withMessage('联系人必须是字符串'),
   body('establishedDate').optional().custom((value) => {
-    if (value && value.trim() !== '') {
+    if (value !== undefined && value !== null && value !== '') {
       const date = new Date(value);
       if (isNaN(date.getTime())) {
         throw new Error('请输入有效的日期');
@@ -328,7 +328,22 @@ router.put('/update', auth, [
     if (description !== undefined) updateData.description = description;
     if (website !== undefined) updateData.website = website || '';
     if (contactPerson !== undefined) updateData.contactPerson = contactPerson;
-    if (establishedDate !== undefined) updateData.establishedDate = establishedDate || null;
+    if (establishedDate !== undefined) {
+      // 处理日期：如果是空字符串或null，设置为null；否则转换为Date对象
+      if (establishedDate === '' || establishedDate === null) {
+        updateData.establishedDate = null;
+      } else {
+        const date = new Date(establishedDate);
+        if (!isNaN(date.getTime())) {
+          updateData.establishedDate = date;
+        } else {
+          return res.status(400).json({
+            success: false,
+            message: '成立时间格式无效'
+          });
+        }
+      }
+    }
     if (avatar !== undefined) updateData.avatar = avatar;
 
     // 如果更新userId，检查是否已存在

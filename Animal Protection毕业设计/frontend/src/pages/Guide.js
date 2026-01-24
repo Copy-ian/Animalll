@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BackButton from '../components/BackButton';
 
 const Guide = () => {
   const [activeTab, setActiveTab] = useState('adoption');
@@ -217,6 +218,7 @@ const Guide = () => {
           {activeTab === 'adaptation' && renderAdaptationGuide()}
         </div>
       </div>
+      <BackButton />
     </div>
   );
 };

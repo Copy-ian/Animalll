@@ -1,15 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAnimals } from '../contexts/AnimalsContext';
 import { useAuth } from '../contexts/AuthContext';
 import { animalsAPI } from '../services/api';
+import BackButton from '../components/BackButton';
 
 const AnimalDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { findById, likes, toggleLike, favorites, toggleFavorite } = useAnimals();
+  const { findById, likes, toggleLike, favorites, toggleFavorite, updateAnimalStatus, animals, loadAnimals } = useAnimals();
   const { user } = useAuth();
-  const item = findById(id);
+  const [item, setItem] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [activeImg, setActiveImg] = useState(0);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -20,18 +22,46 @@ const AnimalDetailPage = () => {
     city: '',
     age: '',
     description: '',
-    healthReport: '',
     adoptionRequirements: ''
   });
+
+  // 从后端加载动物详情
+  useEffect(() => {
+    const loadAnimalDetail = async () => {
+      try {
+        setLoading(true);
+        const response = await animalsAPI.getAnimalById(id);
+        if (response.success) {
+          const animal = response.data.animal;
+          setItem(animal);
+          
+          // 同步收藏和点赞状态到 AnimalsContext
+          updateAnimalStatus(animal);
+        } else {
+          console.error('加载动物详情失败:', response.message);
+        }
+      } catch (error) {
+        console.error('加载动物详情失败:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) {
+      loadAnimalDetail();
+    }
+  }, [id, user?._id, updateAnimalStatus]); // 当用户切换时重新加载
 
   const mediaList = useMemo(() => (item?.media && item.media.length ? item.media : [item?.cover].filter(Boolean)), [item]);
 
   const handleLike = () => {
-    toggleLike(item.id);
+    const animalId = item._id || item.id;
+    toggleLike(animalId);
   };
 
   const handleFavorite = () => {
-    toggleFavorite(item.id);
+    const animalId = item._id || item.id;
+    toggleFavorite(animalId);
   };
 
   const handleShare = async () => {
@@ -64,7 +94,6 @@ const AnimalDetailPage = () => {
         city: item.city || '',
         age: item.age || '',
         description: item.description || '',
-        healthReport: item.healthReport || '',
         adoptionRequirements: item.adoptionRequirements || ''
       });
       setShowEditModal(true);
@@ -74,7 +103,9 @@ const AnimalDetailPage = () => {
   const handleEditSubmit = async (e) => {
     e.preventDefault();
     try {
-      await animalsAPI.updateAnimal(item.id, editForm);
+      const animalId = item._id || item.id;
+      console.log('更新动物ID:', animalId);
+      await animalsAPI.updateAnimal(animalId, editForm);
       setShowEditModal(false);
       // 刷新页面或更新数据
       window.location.reload();
@@ -93,7 +124,6 @@ const AnimalDetailPage = () => {
       city: '',
       age: '',
       description: '',
-      healthReport: '',
       adoptionRequirements: ''
     });
   };
@@ -107,7 +137,11 @@ const AnimalDetailPage = () => {
   };
 
   // 检查是否为动物发布者
-  const isOwner = user && item && user._id === item.publisher;
+  const isOwner = user && item && (
+    user._id === item.publisher || 
+    user._id === item.publisher?._id ||
+    String(user._id) === String(item.publisher)
+  );
   
   // 调试信息
   console.log('用户信息:', user);
@@ -115,22 +149,40 @@ const AnimalDetailPage = () => {
   console.log('用户ID:', user?._id);
   console.log('发布者ID:', item?.publisher);
   console.log('是否为所有者:', isOwner);
+  console.log('用户类型:', user?.userType);
+  console.log('动物状态:', item?.status);
+  console.log('是否显示救助按钮:', user?.userType === '救助组织' && (item?.status === '救助中' || item?.status === '紧急求助') && !isOwner);
 
-  if (!item) return (
-    <div className="animal-detail-page">
-      <div className="detail-container">
-        <div className="detail-error">
-          <div className="error-icon">🐾</div>
-          <h2>未找到该动物</h2>
-          <p>该动物信息可能已被删除或不存在</p>
-          <Link to="/home" className="back-home-btn">
-            <span className="btn-icon">🏠</span>
-            返回首页
-          </Link>
+  if (loading) {
+    return (
+      <div className="animal-detail-page">
+        <div className="detail-container">
+          <div className="detail-loading">
+            <div className="loading-spinner">⏳</div>
+            <h2>加载中...</h2>
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  }
+
+  if (!item) {
+    return (
+      <div className="animal-detail-page">
+        <div className="detail-container">
+          <div className="detail-error">
+            <div className="error-icon">🐾</div>
+            <h2>未找到该动物</h2>
+            <p>该动物信息可能已被删除或不存在</p>
+            <Link to="/home" className="back-home-btn">
+              <span className="btn-icon">🏠</span>
+              返回首页
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="animal-detail-page">
@@ -213,23 +265,23 @@ const AnimalDetailPage = () => {
             {/* 操作按钮 */}
         <div className="detail-actions">
               <button 
-                className={`action-btn like-btn ${likes[item.id] ? 'liked' : ''}`}
+                className={`action-btn like-btn ${likes[item._id] || likes[item.id] ? 'liked' : ''}`}
                 onClick={handleLike}
               >
                 <span className="btn-icon">
-                  {likes[item.id] ? '❤️' : '🤍'}
+                  {likes[item._id] || likes[item.id] ? '❤️' : '🤍'}
                 </span>
-            {likes[item.id] ? '已点赞' : '点赞'}
+            {likes[item._id] || likes[item.id] ? '已点赞' : '点赞'}
           </button>
               
               <button 
-                className={`action-btn favorite-btn ${favorites[item.id] ? 'favorited' : ''}`}
+                className={`action-btn favorite-btn ${favorites[item._id] || favorites[item.id] ? 'favorited' : ''}`}
                 onClick={handleFavorite}
               >
                 <span className="btn-icon">
-                  {favorites[item.id] ? '💖' : '🤍'}
+                  {favorites[item._id] || favorites[item.id] ? '💖' : '🤍'}
                 </span>
-                {favorites[item.id] ? '已收藏' : '收藏'}
+                {favorites[item._id] || favorites[item.id] ? '已收藏' : '收藏'}
               </button>
               
               <button className="action-btn share-btn" onClick={handleShare}>
@@ -244,14 +296,40 @@ const AnimalDetailPage = () => {
                 </button>
               )}
               
-          {user?.userType === '领养人' && item.status !== '已领养' && (
+          {user?.userType === '领养人' && item.status === '可领养' && (
                 <Link 
-                  to={`/adopt/${item.id}/apply`} 
+                  to={`/adopt/${item._id || item.id}/apply`} 
                   className="action-btn adopt-btn"
                 >
                   <span className="btn-icon">🏠</span>
                   申请领养
                 </Link>
+              )}
+              
+              {user?.userType === '救助组织' && (item.status === '救助中' || item.status === '紧急求助') && !isOwner && (
+                <button
+                  className="action-btn rescue-btn"
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('我要帮助按钮被点击');
+                    console.log('动物ID:', item._id || item.id);
+                    console.log('用户类型:', user?.userType);
+                    console.log('动物状态:', item.status);
+                    const animalId = item._id || item.id;
+                    if (animalId) {
+                      navigate(`/rescue/${animalId}/apply`);
+                    } else {
+                      console.error('动物ID不存在');
+                      alert('无法获取动物信息，请刷新页面重试');
+                    }
+                  }}
+                  style={{ cursor: 'pointer', zIndex: 10 }}
+                >
+                  <span className="btn-icon">🆘</span>
+                  我要帮助
+                </button>
               )}
             </div>
 
@@ -288,19 +366,6 @@ const AnimalDetailPage = () => {
                 </p>
               </div>
             </div>
-
-            {/* 健康报告 */}
-            {item.healthReport && (
-              <div className="info-section">
-                <h3 className="section-title">
-                  <span className="title-icon">🏥</span>
-                  健康报告
-                </h3>
-                <div className="health-content">
-                  <p className="health-report">{item.healthReport}</p>
-                </div>
-              </div>
-            )}
 
             {/* 区块链信息 */}
             <div className="info-section">
@@ -475,18 +540,6 @@ const AnimalDetailPage = () => {
                 </div>
                 
                 <div className="form-group full-width">
-                  <label className="form-label">健康报告</label>
-                  <textarea
-                    name="healthReport"
-                    value={editForm.healthReport}
-                    onChange={handleInputChange}
-                    className="form-textarea"
-                    rows="3"
-                    placeholder="请描述动物的健康状况、疫苗接种情况等..."
-                  />
-                </div>
-                
-                <div className="form-group full-width">
                   <label className="form-label">领养条件</label>
                   <textarea
                     name="adoptionRequirements"
@@ -512,6 +565,7 @@ const AnimalDetailPage = () => {
           </div>
       </div>
       )}
+      <BackButton />
     </div>
   );
 };

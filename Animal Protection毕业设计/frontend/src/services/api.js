@@ -162,10 +162,45 @@ export const animalsAPI = {
     return request('/animals/applications');
   },
 
+  // 获取我的申请（领养人）
+  getMyApplications: async () => {
+    return request('/animals/my-applications');
+  },
+
   updateApplicationStatus: async (applicationId, status) => {
     return request(`/animals/applications/${applicationId}`, {
       method: 'PUT',
       body: JSON.stringify({ status }),
+    });
+  },
+
+  // 申请救助
+  applyRescue: async ({ animalId, profile, message }) => {
+    return request(`/animals/${animalId}/rescue`, {
+      method: 'POST',
+      body: JSON.stringify({ profile, message }),
+    });
+  },
+
+  // 上传生活照
+  uploadLifePhoto: async (id, photoData) => {
+    return request(`/animals/${id}/life-photos`, {
+      method: 'POST',
+      body: JSON.stringify(photoData),
+    });
+  },
+
+  // 删除生活照
+  deleteLifePhoto: async (animalId, photoId) => {
+    return request(`/animals/${animalId}/life-photos/${photoId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // 将动物信息上链（铸造NFT）
+  mintNFT: async (id) => {
+    return request(`/animals/${id}/mint-nft`, {
+      method: 'POST',
     });
   },
 };

@@ -9,7 +9,7 @@ const Register = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    userType: '所有用户'
+    userType: '游客'
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');

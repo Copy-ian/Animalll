@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useAnimals } from '../contexts/AnimalsContext';
 import { animalsAPI } from '../services/api';
+import BackButton from '../components/BackButton';
 
 const AdoptionManagement = () => {
   const { user } = useAuth();
+  const { loadAnimals, updateAnimal } = useAnimals();
   const [selectedTab, setSelectedTab] = useState('pending');
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -41,6 +44,7 @@ const AdoptionManagement = () => {
       const response = await animalsAPI.updateApplicationStatus(applicationId, newStatus);
       
       if (response.success) {
+        // 更新申请列表
         setApplications(prev => 
           prev.map(app => 
             app.id === applicationId 
@@ -49,7 +53,48 @@ const AdoptionManagement = () => {
           )
         );
         
-        setMsg(`申请状态已更新为${newStatus === 'approved' ? '已通过' : '已拒绝'}`);
+        // 如果申请被通过，需要更新动物状态并刷新列表
+        if (newStatus === 'approved' && response.animal) {
+          console.log('=== 申请已通过，开始更新动物状态 ===');
+          console.log('返回的动物数据:', response.animal);
+          console.log('返回的动物状态:', response.animal.status);
+          console.log('返回的动物ID:', response.animal._id || response.animal.id);
+          
+          const animalId = response.animal._id || response.animal.id;
+          
+          // 直接更新本地状态
+          if (animalId) {
+            try {
+              // 使用updateAnimal更新本地状态
+              await updateAnimal(animalId, {
+                status: '已领养',
+                adopter: response.animal.adopter
+              });
+              console.log('✅ 本地动物状态已更新为已领养');
+            } catch (error) {
+              console.error('更新本地状态失败:', error);
+            }
+          }
+          
+          // 立即刷新动物列表
+          console.log('第一次刷新动物列表...');
+          await loadAnimals();
+          
+          // 等待数据库写入完成后再刷新
+          setTimeout(async () => {
+            console.log('第二次刷新动物列表...');
+            await loadAnimals();
+          }, 800);
+          
+          // 再次刷新确保数据完全同步
+          setTimeout(async () => {
+            console.log('第三次刷新动物列表...');
+            await loadAnimals();
+            console.log('✅ 动物列表刷新完成，请检查首页和领养中心');
+          }, 2000);
+        }
+        
+        setMsg(`申请状态已更新为${newStatus === 'approved' ? '已通过' : '已拒绝'}${newStatus === 'approved' ? '，动物状态已更新为已领养，请刷新首页查看' : ''}`);
         setTimeout(() => setMsg(''), 3000);
       } else {
         setMsg(response.error || '更新失败');
@@ -274,6 +319,7 @@ const AdoptionManagement = () => {
           </div>
         </div>
       </div>
+      <BackButton />
     </div>
   );
 };

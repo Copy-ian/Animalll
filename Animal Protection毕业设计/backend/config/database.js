@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
-    const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animal_protection';
+    const mongoURI =  'mongodb://127.0.0.1:27017/animal_protection';
     
     const conn = await mongoose.connect(mongoURI, {
       useNewUrlParser: true,
@@ -52,11 +52,32 @@ const createCollectionsAndIndexes = async () => {
     
     console.log('✅ 数据库集合和索引创建完成');
     
+    // 清理旧的初始动物数据
+    await cleanupOldData();
+    
     // 插入初始数据（如果数据库为空）
     await seedInitialData();
     
   } catch (error) {
     console.error('创建集合和索引失败:', error.message);
+  }
+};
+
+// 清理旧的初始动物数据
+const cleanupOldData = async () => {
+  try {
+    const Animal = mongoose.model('Animal');
+    
+    // 删除名为"豆包"和"小橘"的动物数据
+    const result = await Animal.deleteMany({
+      name: { $in: ['豆包', '小橘'] }
+    });
+    
+    if (result.deletedCount > 0) {
+      console.log(`🗑️  已删除 ${result.deletedCount} 条旧的初始动物数据（豆包、小橘）`);
+    }
+  } catch (error) {
+    console.error('清理旧数据失败:', error.message);
   }
 };
 
@@ -116,62 +137,8 @@ const seedInitialData = async () => {
       console.log('✅ 初始用户数据插入完成');
     }
     
-    if (animalCount === 0) {
-      console.log('📝 插入初始动物数据...');
-      
-      // 获取管理员用户ID
-      const adminUser = await User.findOne({ userId: 'admin001' });
-      
-      if (adminUser) {
-        const sampleAnimals = [
-          {
-            name: '小橘',
-            species: '猫',
-            status: '可领养',
-            city: '上海',
-            age: '1岁',
-            cover: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?q=80&w=1200&auto=format&fit=crop',
-            media: [
-              'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?q=80&w=1200&auto=format&fit=crop'
-            ],
-            description: '温顺亲人，已驱虫体检，等待一个温暖的家。',
-            healthReport: '已接种疫苗，身体健康',
-            adoptionRequirements: '需年满18岁，有稳定住所与经济来源，接受回访。',
-            publisher: adminUser._id,
-            history: [{
-              type: '发布',
-              by: adminUser._id,
-              at: new Date(),
-              details: '发布动物信息'
-            }]
-          },
-          {
-            name: '豆包',
-            species: '狗',
-            status: '救助中',
-            city: '成都',
-            age: '3岁',
-            cover: 'https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?q=80&w=1200&auto=format&fit=crop',
-            media: [
-              'https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?q=80&w=1200&auto=format&fit=crop'
-            ],
-            description: '腿部受伤正在康复，性格温和，适合有耐心的家庭。',
-            healthReport: '腿部骨折，正在康复中',
-            adoptionRequirements: '需要耐心照顾，有养狗经验优先。',
-            publisher: adminUser._id,
-            history: [{
-              type: '发布',
-              by: adminUser._id,
-              at: new Date(),
-              details: '发布动物信息'
-            }]
-          }
-        ];
-        
-        await Animal.insertMany(sampleAnimals);
-        console.log('✅ 初始动物数据插入完成');
-      }
-    }
+    // 不再插入初始动物数据
+    console.log('跳过初始动物数据插入');
     
     if (projectCount === 0) {
       console.log('📝 插入初始项目数据...');
@@ -217,4 +184,29 @@ const seedInitialData = async () => {
   }
 };
 
-module.exports = connectDB;
+// 更新咪咪状态为已领养
+const updateMimiToAdopted = async () => {
+  try {
+    const Animal = mongoose.model('Animal');
+    const animal = await Animal.findOne({ name: '咪咪' });
+    
+    if (animal && animal.status !== '已领养') {
+      animal.status = '已领养';
+      animal.history.push({
+        type: '状态更新',
+        at: new Date(),
+        details: '手动更新状态为已领养'
+      });
+      await animal.save();
+      console.log('✅ 咪咪状态已更新为"已领养"');
+    } else if (animal) {
+      console.log('ℹ️  咪咪状态已经是"已领养"');
+    } else {
+      console.log('⚠️  未找到名为"咪咪"的动物');
+    }
+  } catch (error) {
+    console.error('更新咪咪状态失败:', error);
+  }
+};
+
+module.exports = { connectDB, updateMimiToAdopted };

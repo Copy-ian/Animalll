@@ -77,19 +77,19 @@ export const heroSlides = [
     id: 's1',
     title: '为生命点亮一盏灯',
     subtitle: '每一次伸手，都是改变命运的开始',
-    image: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=1400&auto=format&fit=crop'
+    image: '/images/carousel1.jpg'
   },
   {
     id: 's2',
     title: '与爱同行，领养代替购买',
     subtitle: '给它一个家，它将用一生感谢你',
-    image: 'https://images.unsplash.com/photo-1525253086316-d0c936c814f8?q=80&w=1400&auto=format&fit=crop'
+    image: '/images/carousel2.jpg'
   },
   {
     id: 's3',
     title: '透明公益，链上可追溯',
     subtitle: '每一笔捐赠都清清楚楚',
-    image: 'https://images.unsplash.com/photo-1517423568366-8b83523034fd?q=80&w=1400&auto=format&fit=crop'
+    image: '/images/carousel3.jpg'
   }
 ];
 

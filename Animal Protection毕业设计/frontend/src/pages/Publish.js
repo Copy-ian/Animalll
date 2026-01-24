@@ -3,12 +3,13 @@ import { useAnimals } from '../contexts/AnimalsContext';
 import { useAuth } from '../contexts/AuthContext';
 import { sampleAnimals } from '../data/mock';
 import AnimalCard from '../components/AnimalCard';
+import BackButton from '../components/BackButton';
 
 const Publish = () => {
   const { publishAnimal, animals } = useAnimals();
   const { user } = useAuth();
   const fileInputRef = useRef(null);
-  const [form, setForm] = useState({ name: '', species: '猫', city: '', status: '救助中', description: '', media: [], healthReport: '' });
+  const [form, setForm] = useState({ name: '', species: '猫', city: '', status: '救助中', age: '', description: '', media: [] });
   const [mediaFiles, setMediaFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
@@ -84,7 +85,7 @@ const Publish = () => {
     try {
       const item = await publishAnimal(form);
       setMsg('发布成功！');
-      setForm({ name: '', species: '猫', city: '', status: '救助中', description: '', media: [], healthReport: '' });
+      setForm({ name: '', species: '猫', city: '', status: '救助中', age: '', description: '', media: [] });
       setMediaFiles([]);
     } catch (err) {
       setMsg(err.message || '发布失败');
@@ -113,7 +114,7 @@ const Publish = () => {
     <div className="publish-page">
       <div className="publish-header">
         <h1 className="publish-title">发布动物信息</h1>
-        <p className="publish-subtitle">上传媒体与健康报告，自动生成链上NFT标识</p>
+        <p className="publish-subtitle">上传媒体，自动生成链上NFT标识</p>
       </div>
 
       <div className="publish-main">
@@ -178,15 +179,17 @@ const Publish = () => {
                 </div>
               </div>
 
-              <div className="form-group">
-                <label className="form-label">健康报告</label>
-                <input 
-                  className="publish-input" 
-                  name="healthReport" 
-                  value={form.healthReport} 
-                  onChange={onChange}
-                  placeholder="可填写健康报告链接或简要描述"
-                />
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">年龄</label>
+                  <input 
+                    className="publish-input" 
+                    name="age" 
+                    value={form.age} 
+                    onChange={onChange} 
+                    placeholder="例如：2岁、3个月、幼年等"
+                  />
+                </div>
               </div>
 
               <div className="form-group">
@@ -289,75 +292,8 @@ const Publish = () => {
             </button>
           </div>
         </div>
-
-        <div className="publish-showcase">
-          <div className="showcase-header">
-            <h2 className="showcase-title">👀 实时预览</h2>
-            <p className="showcase-subtitle">查看当前编辑的内容效果</p>
-          </div>
-          <div className="preview-container">
-            {form.name || form.description || mediaFiles.length > 0 ? (
-              <div className="preview-card">
-                <div className="preview-cover-container">
-                  {mediaFiles.length > 0 ? (
-                    <div
-                      className="preview-cover"
-                      style={{
-                        backgroundImage: `url(${mediaFiles[0].base64})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center'
-                      }}
-                    />
-                  ) : (
-                    <div className="preview-cover-empty">
-                      <div className="empty-photo-icon">📷</div>
-                      <div className="empty-photo-text">暂无图片</div>
-                    </div>
-                  )}
-                  <div className="preview-status-badge">
-                    {form.status === '救助中' && '🏥 救助中'}
-                    {form.status === '可领养' && '❤️ 可领养'}
-                    {form.status === '紧急求助' && '🚨 紧急求助'}
-                  </div>
-                </div>
-                <div className="preview-body">
-                  <div className="preview-tags">
-                    <span className="preview-tag">{form.species || '猫'}</span>
-                    <span className="preview-tag">{form.city || '未填写'}</span>
-                  </div>
-                  <h4 className="preview-name">{form.name || '未填写名称'}</h4>
-                  <p className="preview-desc">
-                    {form.description || '暂无描述，请填写详细描述...'}
-                  </p>
-                  {form.healthReport && (
-                    <div className="preview-health">
-                      <span className="health-label">🏥 健康报告：</span>
-                      <span className="health-content">{form.healthReport}</span>
-                    </div>
-                  )}
-                  <div className="preview-actions">
-                    <button className="preview-action-btn like-btn">
-                      🤍 点赞
-                    </button>
-                    <button className="preview-action-btn share-btn">
-                      📤 分享
-                    </button>
-                    <button className="preview-action-btn detail-btn">
-                      👁️ 查看详情
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="preview-empty">
-                <div className="empty-icon">📝</div>
-                <p>开始填写信息查看预览效果</p>
-                <p>填写名称、描述或上传图片即可看到预览</p>
-              </div>
-            )}
-          </div>
-        </div>
       </div>
+      <BackButton />
     </div>
   );
 };

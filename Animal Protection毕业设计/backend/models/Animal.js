@@ -67,7 +67,7 @@ const animalSchema = new mongoose.Schema({
   history: [{
     type: {
       type: String,
-      enum: ['发布', '领养申请', '领养成功', '状态更新']
+      enum: ['发布', '领养申请', '领养成功', '状态更新', '救助申请', '救助成功']
     },
     by: {
       type: mongoose.Schema.Types.ObjectId,
@@ -91,12 +91,29 @@ const animalSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   }],
+  // 生活照（领养后的照片）
+  lifePhotos: [{
+    url: { type: String, required: true },
+    description: { type: String, default: '' },
+    uploadedAt: { type: Date, default: Date.now }
+  }],
   // 领养申请数据
   adoptionApplications: [{
     applicant: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     applicantName: { type: String, required: true },
     applicantPhone: { type: String, required: true },
     applicantEmail: { type: String, required: true },
+    message: { type: String, default: '' },
+    status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+    applicationDate: { type: Date, default: Date.now }
+  }],
+  // 救助申请数据
+  rescueApplications: [{
+    rescuer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    rescuerName: { type: String, required: true },
+    rescuerPhone: { type: String, required: true },
+    rescuerEmail: { type: String, required: true },
+    organization: { type: String, default: '' },
     message: { type: String, default: '' },
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
     applicationDate: { type: Date, default: Date.now }

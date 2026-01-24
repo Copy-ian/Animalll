@@ -28,8 +28,8 @@ const userSchema = new mongoose.Schema({
   userType: {
     type: String,
     required: true,
-    enum: ['所有用户', '救助组织', '领养人', '捐赠者'],
-    default: '所有用户'
+    enum: ['游客', '救助组织', '领养人', '捐赠者'],
+    default: '游客'
   },
   avatar: {
     type: String,

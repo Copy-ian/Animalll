@@ -95,7 +95,7 @@ const Dashboard = () => {
                 <li>跟踪捐赠使用情况</li>
               </>
             )}
-            {user?.userType === '所有用户' && (
+            {user?.userType === '游客' && (
               <>
                 <li>浏览平台所有功能</li>
                 <li>参与公益活动</li>

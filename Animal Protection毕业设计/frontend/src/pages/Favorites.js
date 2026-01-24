@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import SearchFilter from '../components/SearchFilter';
 import AnimalCard from '../components/AnimalCard';
 import AnimalDetailModal from '../components/AnimalDetailModal';
+import BackButton from '../components/BackButton';
 import { useAnimals } from '../contexts/AnimalsContext';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -20,7 +21,7 @@ const Favorites = () => {
   const { user } = useAuth();
   const { animals, favorites } = useAnimals();
   const location = useLocation();
-  const role = user?.userType || '所有用户';
+  const role = user?.userType || '游客';
   const [query, setQuery] = useState({ keyword: '', species: '', city: '', status: '' });
   const [active, setActive] = useState(null);
 
@@ -67,7 +68,7 @@ const Favorites = () => {
 
       <div className="page-toolbar">
         <h3 className="section-title">收藏的动物</h3>
-        <SearchFilter query={query} onChange={setQuery} role={role} />
+        <SearchFilter query={query} onChange={setQuery} role={role} animals={favoriteAnimals} />
       </div>
 
       {list.length === 0 ? (
@@ -85,6 +86,7 @@ const Favorites = () => {
       )}
 
       <AnimalDetailModal item={active} onClose={() => setActive(null)} />
+      <BackButton />
     </div>
   );
 };

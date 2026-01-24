@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import BackButton from '../components/BackButton';
 
 const Profile = () => {
   const { user, updateUser } = useAuth();
@@ -16,11 +17,7 @@ const Profile = () => {
     email: '',
     phone: '',
     organization: '',
-    address: '',
-    description: '',
-    website: '',
-    contactPerson: '',
-    establishedDate: ''
+    address: ''
   });
   const [stats, setStats] = useState({
     registrationDays: 0,
@@ -39,11 +36,7 @@ const Profile = () => {
         email: user.email || '',
         phone: user.phone || '',
         organization: user.organization || '',
-        address: user.address || '',
-        description: user.description || '',
-        website: user.website || '',
-        contactPerson: user.contactPerson || '',
-        establishedDate: user.establishedDate || ''
+        address: user.address || ''
       });
       // 设置头像预览
       if (user.avatar) {
@@ -172,12 +165,8 @@ const Profile = () => {
       userType: user.userType || '',
       email: user.email || '',
       phone: user.phone || '',
-      organization: user.organization || '',
-      address: user.address || '',
-      description: user.description || '',
-      website: user.website || '',
-      contactPerson: user.contactPerson || '',
-      establishedDate: user.establishedDate || ''
+        organization: user.organization || '',
+        address: user.address || ''
     });
     setIsEditing(false);
   };
@@ -334,139 +323,52 @@ const Profile = () => {
                 </div>
 
                 {user.userType === '救助组织' && (
-                  <>
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label className="form-label">组织名称</label>
-                        <input
-                          className="profile-input"
-                          name="organization"
-                          value={formData.organization}
-                          onChange={handleInputChange}
-                          disabled={!isEditing}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label className="form-label">联系人</label>
-                        <input
-                          className="profile-input"
-                          name="contactPerson"
-                          value={formData.contactPerson}
-                          onChange={handleInputChange}
-                          disabled={!isEditing}
-                        />
-                      </div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label className="form-label">组织名称</label>
+                      <input
+                        className="profile-input"
+                        name="organization"
+                        value={formData.organization}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                      />
                     </div>
-
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label className="form-label">成立时间</label>
-                        <input
-                          className="profile-input"
-                          name="establishedDate"
-                          type="date"
-                          value={formData.establishedDate}
-                          onChange={handleInputChange}
-                          disabled={!isEditing}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label className="form-label">官网</label>
-                        <input
-                          className="profile-input"
-                          name="website"
-                          value={formData.website}
-                          onChange={handleInputChange}
-                          disabled={!isEditing}
-                          placeholder="https://example.com"
-                        />
-                      </div>
+                    <div className="form-group">
+                      <label className="form-label">地址</label>
+                      <input
+                        className="profile-input"
+                        name="address"
+                        value={formData.address}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                        placeholder="请输入详细地址"
+                      />
                     </div>
-                  </>
+                  </div>
                 )}
 
-                <div className="form-group full-width">
-                  <label className="form-label">地址</label>
-                  <input
-                    className="profile-input"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleInputChange}
-                    disabled={!isEditing}
-                    placeholder="请输入详细地址"
-                  />
-                </div>
-
-                <div className="form-group full-width">
-                  <label className="form-label">个人简介</label>
-                  <textarea
-                    className="profile-textarea"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleInputChange}
-                    disabled={!isEditing}
-                    rows={4}
-                    placeholder="介绍一下自己..."
-                  />
-                </div>
+                {user.userType !== '救助组织' && (
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label className="form-label">地址</label>
+                      <input
+                        className="profile-input"
+                        name="address"
+                        value={formData.address}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                        placeholder="请输入详细地址"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          </div>
-
-          <div className="profile-section">
-            <div className="section-header">
-              <h2 className="section-title">📊 账户统计</h2>
-            </div>
-            <div className="stats-grid">
-              <div className="stat-card">
-                <div className="stat-icon">📅</div>
-                <div className="stat-content">
-                  <div className="stat-number">{stats.registrationDays}</div>
-                  <div className="stat-label">注册天数</div>
-                </div>
-              </div>
-              
-              {user.userType === '救助组织' && (
-                <>
-                  <div className="stat-card">
-                    <div className="stat-icon">🐾</div>
-                    <div className="stat-content">
-                      <div className="stat-number">{stats.publishedAnimals}</div>
-                      <div className="stat-label">发布动物</div>
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">❤️</div>
-                    <div className="stat-content">
-                      <div className="stat-number">{stats.successfulAdoptions}</div>
-                      <div className="stat-label">成功领养</div>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {user.userType === '领养人' && (
-                <>
-                  <div className="stat-card">
-                    <div className="stat-icon">📝</div>
-                    <div className="stat-content">
-                      <div className="stat-number">{stats.adoptionApplications}</div>
-                      <div className="stat-label">申请记录</div>
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">💝</div>
-                    <div className="stat-content">
-                      <div className="stat-number">{stats.donationCount}</div>
-                      <div className="stat-label">捐赠次数</div>
-                    </div>
-                  </div>
-                </>
-              )}
             </div>
           </div>
         </div>
       </div>
+      <BackButton />
     </div>
   );
 };

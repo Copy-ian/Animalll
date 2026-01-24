@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import SearchFilter from '../components/SearchFilter';
 import AnimalCard from '../components/AnimalCard';
 import AnimalDetailModal from '../components/AnimalDetailModal';
+import BackButton from '../components/BackButton';
 import { useAnimals } from '../contexts/AnimalsContext';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -23,16 +24,20 @@ const AdoptionCenter = () => {
   const { user } = useAuth();
   const { animals } = useAnimals();
   const location = useLocation();
-  const role = user?.userType || '所有用户';
+  const role = user?.userType || '游客';
   const [query, setQuery] = useState({ keyword: '', species: '', city: '', status: '' });
   const [active, setActive] = useState(null);
 
-  const list = useMemo(() => applyFilters(animals, query), [animals, query]);
+  // 只获取可领养的动物
+  const adoptableAnimals = useMemo(() => {
+    return animals.filter(animal => animal.status === '可领养');
+  }, [animals]);
+
+  // 只对可领养的动物应用筛选
+  const list = useMemo(() => applyFilters(adoptableAnimals, query), [adoptableAnimals, query]);
 
   // 统计可领养动物数量
-  const adoptableCount = useMemo(() => {
-    return animals.filter(animal => animal.status === '可领养').length;
-  }, [animals]);
+  const adoptableCount = adoptableAnimals.length;
 
   // 处理从侧边栏传来的滚动信息
   useEffect(() => {
@@ -68,7 +73,7 @@ const AdoptionCenter = () => {
       <div className="adoption-main">
         <div className="adoption-toolbar">
           <h3 className="section-title">探索可爱伙伴</h3>
-          <SearchFilter query={query} onChange={setQuery} role={role} hideStatus={true} />
+          <SearchFilter query={query} onChange={setQuery} role={role} hideStatus={true} animals={adoptableAnimals} />
         </div>
 
         <div className="adoption-stats">
@@ -90,6 +95,7 @@ const AdoptionCenter = () => {
       </div>
 
       <AnimalDetailModal item={active} onClose={() => setActive(null)} />
+      <BackButton />
     </div>
   );
 };

@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
 
   // 用户身份类型
   const userTypes = {
-    ALL_USERS: '所有用户',
+    ALL_USERS: '游客',
     RESCUE_ORGANIZATION: '救助组织',
     ADOPTER: '领养人',
     DONOR: '捐赠者'

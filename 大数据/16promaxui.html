@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone 16 Pro Max 产品详情</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #ffeef1; /* 粉红背景匹配原型 */
+            color: #333;
+            line-height: 1.4;
+        }
+        .phone-frame {
+            max-width: 375px; /* iPhone宽度 */
+            margin: 20px auto;
+            background: #000;
+            border-radius: 40px;
+            padding: 40px 20px 20px; /* 模拟手机边框 */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .phone-frame::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 5px;
+            background: #333;
+            border-radius: 3px;
+        }
+        .app-container {
+            background: white;
+            min-height: 667px; /* iPhone高度 */
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        /* 顶部状态栏模拟 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px 0;
+            font-size: 12px;
+            color: #999;
+            background: linear-gradient(to bottom, #f8f8f8, white);
+        }
+        .time { font-weight: bold; }
+        .status-icons { display: flex; gap: 10px; }
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+        .back-btn { font-size: 18px; color: #333; margin-right: 10px; }
+        .title { flex: 1; text-align: center; font-size: 18px; font-weight: bold; }
+        .search-btn { font-size: 18px; color: #999; }
+        /* 产品轮播 */
+        .carousel {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+        .carousel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .carousel-indicators {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+        }
+        .indicator { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); }
+        .indicator.active { background: white; }
+        /* 产品信息卡片 */
+        .product-info {
+            padding: 15px;
+            background: white;
+        }
+        .price { font-size: 28px; font-weight: bold; color: #e91e63; margin-bottom: 5px; }
+        .title-text { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        .subtitle { color: #666; margin-bottom: 15px; }
+        .hot-tag { display: inline-block; background: #ff5722; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-bottom: 10px; }
+        .date { color: #999; font-size: 12px; margin-bottom: 10px; }
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .stars { color: #ffc107; }
+        .review-count { color: #666; font-size: 14px; }
+        .description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+        /* 底部操作栏 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 10px;
+            border-top: 1px solid #eee;
+            border-radius: 20px 20px 0 0;
+            z-index: 10;
+        }
+        .chat-btn { font-size: 24px; color: #999; }
+        .add-cart-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .add-cart-btn:hover { background: #e68900; }
+        .buy-now-btn {
+            background: #e91e63;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .buy-now-btn:hover { background: #c2185b; }
+        /* 桌面模拟调整 */
+        @media (min-width: 768px) {
+            .phone-frame { transform: scale(0.8); margin: 50px auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="app-container">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <span class="time">9:41</span>
+                <div class="status-icons">
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+            
+            <!-- 顶部导航 -->
+            <div class="header">
+                <i class="fas fa-chevron-left back-btn" onclick="goBack()"></i>
+                <div class="title">详情</div>
+                <i class="fas fa-search search-btn"></i>
+            </div>
+            
+            <!-- 产品轮播 -->
+            <div class="carousel">
+                <img src="https://via.placeholder.com/375x300/667eea/ffffff?text=iPhone+16+Pro+Max" alt="产品图1">
+                <!-- 更多图片可添加，JS切换 -->
+                <div class="carousel-indicators">
+                    <div class="indicator active"></div>
+                    <div class="indicator"></div>
+                    <div class="indicator"></div>
+                </div>
+            </div>
+            
+            <!-- 产品信息 -->
+            <div class="product-info">
+                <div class="hot-tag">HOT</div>
+                <div class="price">¥4680.0</div>
+                <div class="title-text">iPhone 16 Pro Max</div>
+                <div class="subtitle">全新国行 256G 自然钛色</div>
+                <div class="date">2024-10-30</div>
+                <div class="rating">
+                    <i class="fas fa-star stars"></i>
+                    <i class="fas fa-star stars"></i>
+                    <i class="fas fa-star stars"></i>
+                    <i class="fas fa-star stars"></i>
+                    <i class="fas fa-star-half-alt stars"></i>
+                    <span class="review-count">4.8 (237) 60元</span>
+                </div>
+                <div class="description">
+                    苹果iPhone 16 Pro Max搭载A18 Pro芯片，性能强劲，支持Apple Intelligence智能功能。6.9英寸Super Retina XDR显示屏，120Hz ProMotion技术，显示效果出色。4800万像素Fusion主摄，支持空间视频拍摄。钛金属边框设计，轻薄耐用。iOS 18系统，隐私保护更周全。续航时间长达29小时视频播放。支持MagSafe无线充电。颜色可选自然钛色、沙漠钛色等。全新国行正品，享官方一年保修。
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部栏 -->
+        <div class="bottom-bar">
+            <i class="fas fa-comment-dots chat-btn" onclick="openChat()"></i>
+            <button class="add-cart-btn" onclick="addToCart()">
+                <i class="fas fa-shopping-cart"></i> 加入购物车
+            </button>
+            <button class="buy-now-btn" onclick="buyNow()">立即购买</button>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            alert('返回上一页');
+        }
+        function openChat() {
+            alert('打开客服聊天');
+        }
+        function addToCart() {
+            alert('已加入购物车！');
+        }
+        function buyNow() {
+            alert('跳转到结算页');
+        }
+        // 简单轮播模拟（点击指示器）
+        document.querySelectorAll('.indicator').forEach((ind, idx) => {
+            ind.addEventListener('click', () => {
+                document.querySelector('.carousel img').src = `https://via.placeholder.com/375x300/667eea/ffffff?text=产品图${idx + 1}`;
+                document.querySelectorAll('.indicator').forEach(i => i.classList.remove('active'));
+                ind.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
